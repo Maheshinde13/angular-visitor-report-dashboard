@@ -1,0 +1,93 @@
+<div class="dashboard-wrapper">
+  <h2 class="dashboard-title">📊 Visitor Analytics Dashboard</h2>
+
+  <!-- Filter Bar -->
+  <div class="filter-section">
+    <!-- Day Selector -->
+    <div class="filter-card">
+      <label for="daySelect" class="filter-label">
+        <i class="bi bi-calendar3"></i> Select Day
+      </label>
+      <select
+        id="daySelect"
+        class="form-select"
+        (change)="onDayChange($any($event.target).value)"
+      >
+        <option *ngFor="let d of data" [value]="d.dayOfWeek">
+          {{ d.dayOfWeek }}
+        </option>
+      </select>
+    </div>
+
+    <!-- Chart Type Selector -->
+    <div class="filter-card">
+      <label class="filter-label">
+        <i class="bi bi-bar-chart-line"></i> Chart Type
+      </label>
+      <select
+        class="form-select"
+        [(ngModel)]="selectedChartType"
+        (change)="changeChartType()"
+      >
+        <option value="column">Column</option>
+        <option value="line">Line</option>
+        <option value="pie">Pie</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Chart Section -->
+  <div class="chart-card">
+    <highcharts-chart
+      *ngIf="chartOptions && chartOptions.series"
+      [Highcharts]="Highcharts"
+      [options]="chartOptions"
+      style="width: 100%; height: 400px; display: block"
+    ></highcharts-chart>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-alert" *ngIf="selectedDay">
+    <span class="highlight">{{ selectedDay?.dayOfWeek }}</span> had
+    <span class="highlight">{{ selectedDay?.visitorCounts }}</span> total
+    visitors.
+  </div>
+
+    <!-- Table -->
+<div class="table-card">
+  <div class="table-header">
+    <h5>Hourly Visitor Data ({{ selectedDay?.dayOfWeek }})</h5>
+  </div>
+
+  <div class="table-wrapper">
+    <table class="custom-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Hour</th>
+          <th>Visitors</th>
+          <th>% of Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          *ngFor="let h of selectedDay?.hours; let i = index"
+          [class.highlight]="getPercent(h.visitorCounts) > 15"
+        >
+          <td>{{ i + 1 }}</td>
+          <td>{{ h.hour }}</td>
+          <td>{{ h.visitorCounts }}</td>
+          <td>{{ getPercent(h.visitorCounts) | number:'1.0-1' }}%</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="2" class="text-end">Total Visitors:</td>
+          <td>{{ selectedDay?.visitorCounts }}</td>
+          <td>100%</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+</div>
